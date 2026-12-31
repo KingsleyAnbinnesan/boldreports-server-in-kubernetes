@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: boldreports-single-appdata-pv
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: azurefile-single-static
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - serverino
+  csi:
+    driver: file.csi.azure.com
+    volumeHandle: REPLACE_WITH_UNIQUE_VOLUME_HANDLE
+    volumeAttributes:
+      shareName: REPLACE_WITH_FILE_SHARE_NAME
+      protocol: smb
+    nodeStageSecretRef:
+      name: boldreports-azurefile-secret
+      namespace: bold-services
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: boldreports-single-appdata-pvc
+  namespace: bold-services
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: azurefile-single-static
+  volumeName: boldreports-single-appdata-pv
+  resources:
+    requests:
+      storage: 20Gi
