@@ -17,6 +17,7 @@ spec:
     driver: file.csi.azure.com
     volumeHandle: REPLACE_WITH_UNIQUE_VOLUME_HANDLE
     volumeAttributes:
+      storageAccount: REPLACE_WITH_STORAGE_ACCOUNT_NAME
       shareName: REPLACE_WITH_FILE_SHARE_NAME
       protocol: smb
     nodeStageSecretRef:
