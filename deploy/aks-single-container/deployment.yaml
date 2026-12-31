@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: boldreports-single
+  namespace: bold-services
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: boldreports-single
+  template:
+    metadata:
+      labels:
+        app: boldreports-single
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: boldreports
+          image: syncfusion/dev-boldreports-docker:16.1.15_12302026_020323-opengov
+          imagePullPolicy: Always
+          env:
+            - name: APP_BASE_URL
+              value: https://reports.example.com
+            - name: INSTALL_OPTIONAL_LIBS
+              value: postgresql,snowflake,mysql,oracle,googlebigquery,mongodb
+            - name: BOLD_SERVICES_REVERSE_PROXY
+              value: "true"
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "4"
+              memory: 16Gi
+            limits:
+              cpu: "6"
+              memory: 24Gi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 60
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 120
+            periodSeconds: 20
+          volumeMounts:
+            - name: appdata
+              mountPath: /application/app_data
+      volumes:
+        - name: appdata
+          persistentVolumeClaim:
+            claimName: boldreports-single-appdata-pvc
